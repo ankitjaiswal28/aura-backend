@@ -1,0 +1,71 @@
+# Jarvis — Sprint Status (single source of truth)
+
+> Update this file's checkboxes and "Current Sprint" line after every coding
+> session, in every repo. Claude Code reads this at the start of a session
+> via CLAUDE.md, so this file is how it knows what's already built and what
+> to do next — no need to re-explain verbally each time.
+
+## Current Sprint
+**Sprint 1 — R0: Foundation** (Backend, Web, Mobile scaffolds)
+
+## Where things live
+- Backend (`aura-backend`): `D:\Personal\My Projects\Python\3.13.18\aura-backend`
+- Web (`aura-web`): `D:\Personal\My Projects\Next Js\aura-web`
+- Mobile (AURA): docs in `D:\Personal\My Projects\Mobile App`, app in its `AURA\` subfolder
+
+## Repo ↔ Sprint Map
+Not every sprint touches every repo. Check which repos are "active" for the
+current sprint before starting work in any one of them.
+
+| Sprint | Release | Backend | Web | Mobile |
+|---|---|---|---|---|
+| 1 | R0 Foundation | ✅ active | ✅ active | ✅ active |
+| 2 | R1 Core Voice Loop | ✅ active | — | ✅ active |
+| 3–4 | R2 Continuous Listening + Routing | ✅ active | — | ✅ active |
+| 5–6 | R3 Personal Data Layer | ✅ active | ✅ active | ✅ active |
+| 7–8 | R4 Communications | ✅ active | ✅ active | ✅ active |
+| 9–10 | R5 Recording, Vision, Search | ✅ active | ✅ active | ✅ active |
+| 11–12 | R6 Device & App Control | ✅ active | — | ✅ active |
+| 13 | R7 Identity & Personalization | ✅ active | — | ✅ active |
+| 14–16 | R8 Sensitive Integrations | ✅ active | ✅ active | ✅ active |
+| 17 | R9 Polish & Parity | ✅ active | ✅ active | ✅ active |
+
+If a repo shows "—" for the current sprint, there is nothing to build there
+right now — don't start unrelated work in it just because a session is open.
+
+## Sprint 1 Checklist (current)
+
+**Backend**
+- [x] FastAPI scaffold + /health endpoint
+- [x] requirements.txt, .env.example
+- [x] Database schema — Liquibase (XML master changelog + versioned formatted-SQL changesets, matching ecm-backend's convention) for users, tasks, task_history, reminders, mom_records, command_log, linked_accounts, bill_schedules, known_people, voice_profiles (verified: applies and rolls back cleanly against Postgres 16)
+- [ ] Local STT (Whisper) working standalone
+- [ ] Local TTS (Piper) working standalone
+
+**Web**
+- [x] Next.js shell created (JavaScript)
+- [x] Backend health-check wired on homepage
+
+**Mobile**
+- [x] React Native overlay files created (App.js, HomeScreen.js, api.js) — still in the old `jarvis-mobile` folder, to be applied to `AURA/`
+- [x] Real RN project generated: `AURA` (React Native 0.89.0, package `com.aura`) at `D:\Personal\My Projects\Mobile App\AURA`
+- [ ] Convert generated TypeScript files to JavaScript (project rule: JS, no TS)
+- [ ] Overlay applied, confirmed running on the emulator (Pixel 8, API 36), backend health check passes
+
+## Next Sprint (do not start early)
+**Sprint 2 — R1: Core Voice Loop** — push-to-talk mic input, STT→Claude→TTS
+loop, basic chat screen, system prompt. Backend + Mobile only.
+
+---
+Full detail (formal requirements, cost estimates, complete 17-sprint plan)
+lives in `C:\Users\ankit.jaiswal\OneDrive - Hridayam Soft Solutions Private Limited\Personal\Documentation\JARVIS\`
+— for human reference, not required reading for a coding session:
+`jarvis_brd_development_plan.docx`, `jarvis_sprint_release_plan.docx`,
+`jarvis_build_checklist.docx`. This file (SPRINT_STATUS.md) is the
+condensed version Claude Code actually needs.
+
+## Keeping this file in sync
+The same file exists in `aura-backend`, `aura-web` and the mobile project (`AURA`, in both `Mobile App` and `Mobile App\AURA`).
+When you tick a box in one repo, copy the updated file over the other two
+(or tell the user to) so every Claude Code session sees the same state.
+Last synced: 2026-12-11 (projects renamed and moved to D:\Personal\My Projects).
