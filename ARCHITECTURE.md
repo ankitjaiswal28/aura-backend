@@ -1,0 +1,87 @@
+# Jarvis Backend — Architecture
+
+## Overview
+The backend is the central nervous system of Jarvis. It is the only component that talks to Claude, third-party APIs, and the database — both the mobile app and the web app are thin clients that call this backend over HTTP and render what it returns.
+
+```
+┌─────────────┐      ┌─────────────┐
+│  Mobile App  │      │   Web App    │
+│ (React Native)      │  (Next.js)   │
+└──────┬───────┘      └──────┬───────┘
+       │        HTTP/REST     │
+       └───────────┬──────────┘
+                    ▼
+          ┌───────────────────┐
+          │   Jarvis Backend   │
+          │     (FastAPI)      │
+          └─────────┬──────────┘
+                     │
+   ┌─────────────────┼──────────────────┐
+   ▼                 ▼                  ▼
+Claude API      PostgreSQL         Third-party APIs
+(reasoning,     (users, tasks,     (Gmail, Calendar,
+ vision, MoM)    reminders, MoM,    Account Aggregator,
+                 command_log)       DigiLocker, Gamma,
+                                    Veo, OpenAI, Framer…)
+```
+
+## Core Components
+
+### 1. API Layer (`app/routes/`)
+Standard REST endpoints the mobile and web apps call directly — e.g. tasks, calendar, inbox, financial overview, settings. Each route is a thin controller that delegates to a service.
+
+### 2. Command Router (`app/services/command_router.py`)
+The heart of the voice-driven experience. Receives a transcribed utterance, sends it to Claude for intent classification against the **action registry**, and dispatches the result to the correct handler:
+
+| Tier | Handler | Examples |
+|---|---|---|
+| Native | Returned to mobile app to execute locally | Calls, SMS, alarms, flashlight, TV cast |
+| Deep link | Returned to mobile app with a constructed URI | WhatsApp chat open, GPay pre-fill |
+| MCP | Backend calls an MCP server directly | Gmail send, Calendar event creation, Framer update |
+| Accessibility/WebView automation | Returned to mobile app to execute via native module | EPFO portal, Swishy, Swiggy status |
+| Content generation | Backend calls the relevant third-party API | Veo (video), OpenAI (image), Gamma (PPT) |
+
+Any action flagged as irreversible or cost-incurring is held in a **confirmation-gate** state until the user approves it.
+
+### 3. Action Registry (`app/services/action_registry.py`)
+A structured, versioned list of every action Jarvis can take, described the same way Claude tool-use definitions are — name, description, parameters. This is what Claude reasons against when classifying intent, and what the command router uses to know how to dispatch each action.
+
+### 4. Claude Client (`app/services/claude_client.py`)
+Wraps all Anthropic API calls: intent classification, general Q&A, vision (camera Q&A), MoM generation, and financial/task summarization. Centralized so model version, system prompt, and API key handling live in exactly one place.
+
+### 5. Integration Services (`app/services/`)
+One module per external integration, each isolated so a change to one provider doesn't ripple elsewhere:
+- `email_service.py` — Gmail/Outlook polling, promo filtering
+- `notification_service.py` — ingests events forwarded from the mobile app's notification listener
+- `calendar_service.py` — MCP-based calendar operations
+- `financial_service.py` — Account Aggregator integration
+- `epfo_service.py` — EPFO passbook read-after-login flow
+- `digilocker_service.py` — government document retrieval
+- `content_gen_service.py` — Veo, OpenAI, Gamma, Shotstack, Framer, Meta Model API, YouMind
+- `tts_service.py` / `stt_service.py` — voice processing orchestration (local Whisper/Piper/XTTS, or cloud fallback)
+
+### 6. Database Layer (`db/changelog/` + `app/models/`)
+Schema is managed via **Liquibase** — an XML master changelog (`db/changelog/db.changelog-master.xml`) including versioned, formatted-SQL changeset files (`v0-init-schema.sql`, `v1-...sql`, etc.), matching the same convention used in other Hridayam Soft projects (e.g. ecm-backend). See `db/README.md`. `app/models/` holds the SQLAlchemy ORM models used at runtime to query the schema Liquibase creates; the two are kept in sync manually (Liquibase owns schema changes, SQLAlchemy only reads/writes rows). Core tables: `users`, `tasks`, `task_history`, `reminders`, `mom_records`, `command_log`, `linked_accounts`, `bill_schedules`, `known_people`, `voice_profiles`.
+
+### 7. Storage
+Sensitive and bulk data lives in S3, not on the backend's local disk (see the BRD's S3 Storage Architecture): `jarvis-sensitive-docs`, `jarvis-documents`, `jarvis-mom-records`, `jarvis-media`, `jarvis-backups`. The backend only ever holds short-lived temp files (e.g., audio mid-processing) on local SSD.
+
+### 8. Background Workers
+Scheduled/queued jobs (Redis-backed) for anything that can't happen inline with a request: email polling, Account Aggregator sync, backlog-notification processing, bill-due-date scanning.
+
+## Request Flow — Voice Command Example
+1. Mobile app streams transcribed text to `POST /command`
+2. Command router sends it to Claude with the action registry as context
+3. Claude returns a structured action (e.g., `{"action": "add_task", "title": "...", "eta": "Friday"}`)
+4. If irreversible/cost-incurring → response includes a confirmation prompt; mobile app shows it, user confirms, a second call executes it
+5. Otherwise → backend executes directly (e.g., inserts the task), logs it to `command_log`, returns a spoken-ready response string
+6. Mobile app speaks the result via local TTS
+
+## Security Boundaries (non-negotiable, enforced at this layer)
+- No endpoint ever accepts or stores an OTP or payment PIN.
+- Any handler touching payment confirmation or credential entry is hard-blocked at the code level, not just by convention.
+- All social integrations use read-only OAuth scopes only.
+- Sensitive document endpoints require the hardened S3 bucket path, never local disk or a general-purpose bucket.
+
+## Tech Stack
+FastAPI · PostgreSQL · Liquibase (schema migrations) · Redis · SQLAlchemy (ORM, runtime queries only) · Anthropic SDK · AWS S3 · Uvicorn
