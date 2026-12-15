@@ -12,6 +12,6 @@ if not exist .env (
 )
 
 call venv\Scripts\activate.bat
-echo Starting Jarvis backend on http://localhost:11023  (health: /health)
+echo Starting AURA backend on http://localhost:11023  (health: /health)
 uvicorn main:app --reload --port 11023
 endlocal

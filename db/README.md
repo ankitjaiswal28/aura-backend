@@ -48,7 +48,7 @@ Or without relying on the properties file:
 ```
 liquibase ^
   --changelog-file=changelog/db.changelog-master.xml ^
-  --url="jdbc:postgresql://localhost:5432/jarvis" ^
+  --url="jdbc:postgresql://localhost:5432/aura" ^
   --username=<your-db-user> ^
   --password=<your-db-password> ^
   --classpath=<path-to-postgresql-jdbc.jar> ^
@@ -64,4 +64,4 @@ liquibase --classpath=<path-to-postgresql-jdbc.jar> rollback-count 10
 Liquibase is the team's standard migration tool across projects. This
 repo mirrors the same master-XML + versioned-SQL-file convention used in
 `ecm-backend` so the workflow is identical no matter which project you're
-in — no Alembic, no separate migration system just for Jarvis.
+in — no Alembic, no separate migration system just for AURA.

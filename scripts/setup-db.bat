@@ -1,7 +1,7 @@
 @echo off
 setlocal enabledelayedexpansion
 cd /d "%~dp0.."
-echo === Jarvis database setup ===
+echo === AURA database setup ===
 
 REM 1. Read DATABASE_URL from .env  (postgresql://user:pass@host:port/db)
 if not exist .env (echo [ERROR] .env not found. Run scripts\setup.bat first. & exit /b 1)

@@ -53,7 +53,7 @@ CREATE TABLE mom_records (
     transcript TEXT,
     summary TEXT NOT NULL,
     recorded_at TIMESTAMPTZ NOT NULL,
-    s3_key TEXT -- pointer into the jarvis-mom-records S3 bucket, if stored there instead of inline
+    s3_key TEXT -- pointer into the aura-mom-records S3 bucket, if stored there instead of inline
 );
 
 --changeset ankit:6

@@ -1,7 +1,7 @@
 # CLAUDE.md — aura-backend (AURA backend)
 
 ## What this repo is
-The central FastAPI backend for Jarvis, a personal AI assistant. Full
+The central FastAPI backend for AURA, a personal AI assistant. Full
 architecture is documented in `ARCHITECTURE.md` in this same folder — read
 it before making structural changes.
 
@@ -29,7 +29,7 @@ edit an already-applied changeset.
   require explicit user confirmation — no auto-execution.
 - All social-platform integrations use read-only OAuth scopes only.
 - Sensitive documents (Aadhaar, PAN) go through the hardened S3 bucket
-  path (`jarvis-sensitive-docs`), never local disk, never a general bucket.
+  path (`aura-sensitive-docs`), never local disk, never a general bucket.
 
 ## After finishing a task
 Update the checkbox for it in `SPRINT_STATUS.md` before ending the session,
@@ -48,7 +48,7 @@ API, they don't duplicate its reasoning.
 | `SPRINT_STATUS.md` | Current sprint + open checklist items (source of truth) |
 | `db/README.md` | Liquibase usage and migration convention |
 | `scripts/setup.bat`, `scripts/run.bat` | One-time Windows setup (venv, deps, .env) and dev server on port 11023 |
-| `scripts/setup-db.bat` | Checks Postgres login (from `.env` DATABASE_URL) and creates the `jarvis` database if missing |
+| `scripts/setup-db.bat` | Checks Postgres login (from `.env` DATABASE_URL) and creates the `aura` database if missing |
 
 ## Workflow & skills (superpowers)
 This repo has no UI, so no design skills apply here. Use the superpowers

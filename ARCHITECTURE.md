@@ -1,7 +1,7 @@
-# Jarvis Backend — Architecture
+# AURA Backend — Architecture
 
 ## Overview
-The backend is the central nervous system of Jarvis. It is the only component that talks to Claude, third-party APIs, and the database — both the mobile app and the web app are thin clients that call this backend over HTTP and render what it returns.
+The backend is the central nervous system of AURA. It is the only component that talks to Claude, third-party APIs, and the database — both the mobile app and the web app are thin clients that call this backend over HTTP and render what it returns.
 
 ```
 ┌─────────────┐      ┌─────────────┐
@@ -12,7 +12,7 @@ The backend is the central nervous system of Jarvis. It is the only component th
        └───────────┬──────────┘
                     ▼
           ┌───────────────────┐
-          │   Jarvis Backend   │
+          │   AURA Backend   │
           │     (FastAPI)      │
           └─────────┬──────────┘
                      │
@@ -44,7 +44,7 @@ The heart of the voice-driven experience. Receives a transcribed utterance, send
 Any action flagged as irreversible or cost-incurring is held in a **confirmation-gate** state until the user approves it.
 
 ### 3. Action Registry (`app/services/action_registry.py`)
-A structured, versioned list of every action Jarvis can take, described the same way Claude tool-use definitions are — name, description, parameters. This is what Claude reasons against when classifying intent, and what the command router uses to know how to dispatch each action.
+A structured, versioned list of every action AURA can take, described the same way Claude tool-use definitions are — name, description, parameters. This is what Claude reasons against when classifying intent, and what the command router uses to know how to dispatch each action.
 
 ### 4. Claude Client (`app/services/claude_client.py`)
 Wraps all Anthropic API calls: intent classification, general Q&A, vision (camera Q&A), MoM generation, and financial/task summarization. Centralized so model version, system prompt, and API key handling live in exactly one place.
@@ -64,7 +64,7 @@ One module per external integration, each isolated so a change to one provider d
 Schema is managed via **Liquibase** — an XML master changelog (`db/changelog/db.changelog-master.xml`) including versioned, formatted-SQL changeset files (`v0-init-schema.sql`, `v1-...sql`, etc.), matching the same convention used in other Hridayam Soft projects (e.g. ecm-backend). See `db/README.md`. `app/models/` holds the SQLAlchemy ORM models used at runtime to query the schema Liquibase creates; the two are kept in sync manually (Liquibase owns schema changes, SQLAlchemy only reads/writes rows). Core tables: `users`, `tasks`, `task_history`, `reminders`, `mom_records`, `command_log`, `linked_accounts`, `bill_schedules`, `known_people`, `voice_profiles`.
 
 ### 7. Storage
-Sensitive and bulk data lives in S3, not on the backend's local disk (see the BRD's S3 Storage Architecture): `jarvis-sensitive-docs`, `jarvis-documents`, `jarvis-mom-records`, `jarvis-media`, `jarvis-backups`. The backend only ever holds short-lived temp files (e.g., audio mid-processing) on local SSD.
+Sensitive and bulk data lives in S3, not on the backend's local disk (see the BRD's S3 Storage Architecture): `aura-sensitive-docs`, `aura-documents`, `aura-mom-records`, `aura-media`, `aura-backups`. The backend only ever holds short-lived temp files (e.g., audio mid-processing) on local SSD.
 
 ### 8. Background Workers
 Scheduled/queued jobs (Redis-backed) for anything that can't happen inline with a request: email polling, Account Aggregator sync, backlog-notification processing, bill-due-date scanning.

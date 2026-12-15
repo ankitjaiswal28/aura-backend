@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0.."
-echo === Jarvis backend setup ===
+echo === AURA backend setup ===
 
 REM 1. Find Python (prefer 3.13, then 3.12)
 set PY=

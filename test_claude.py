@@ -23,7 +23,7 @@ response = client.messages.create(
     model="claude-sonnet-4-6",
     max_tokens=200,
     messages=[
-        {"role": "user", "content": "Say hello as Jarvis, a friendly personal AI assistant, in one short sentence."}
+        {"role": "user", "content": "Say hello as AURA, a friendly personal AI assistant, in one short sentence."}
     ],
 )
 

@@ -1,4 +1,4 @@
-# Jarvis Backend — Sprint 1 (R0: Foundation)
+# AURA Backend — Sprint 1 (R0: Foundation)
 
 ## Setup
 
@@ -34,7 +34,7 @@ Then open in a browser:
 python test_claude.py
 ```
 
-If it prints a short Jarvis-style greeting from Claude, your key and connection are working end to end.
+If it prints a short AURA-style greeting from Claude, your key and connection are working end to end.
 
 ## Folder structure
 

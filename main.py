@@ -1,5 +1,5 @@
 """
-Jarvis Backend — entrypoint
+AURA Backend — entrypoint
 Run with: uvicorn main:app --reload --port 11023
 """
 
@@ -12,8 +12,8 @@ from dotenv import load_dotenv
 load_dotenv()  # loads variables from .env into the environment
 
 app = FastAPI(
-    title="Jarvis Backend",
-    description="Central API for the Jarvis personal AI assistant",
+    title="AURA Backend",
+    description="Central API for the AURA personal AI assistant",
     version="0.1.0",
 )
 
@@ -31,9 +31,9 @@ app.add_middleware(
 @app.get("/health")
 def health_check():
     """Basic liveness check — confirms the server is up and responding."""
-    return {"status": "ok", "service": "jarvis-backend"}
+    return {"status": "ok", "service": "aura-backend"}
 
 
 @app.get("/")
 def root():
-    return {"message": "Jarvis backend is running. See /health and /docs."}
+    return {"message": "AURA backend is running. See /health and /docs."}
