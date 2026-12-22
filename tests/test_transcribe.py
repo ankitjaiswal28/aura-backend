@@ -4,11 +4,19 @@ import wave
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
 from faster_whisper.audio import decode_audio
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import transcribe  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def no_real_env(monkeypatch):
+    # Tests must not depend on the developer's own .env file.
+    monkeypatch.setattr(transcribe, "load_dotenv", lambda *args, **kwargs: None)
+    monkeypatch.delenv("WHISPER_MODEL", raising=False)
 
 
 def segment(start, end, text):
@@ -123,3 +131,35 @@ def test_installed_libraries_can_decode_audio(tmp_path):
         wav.writeframes(b"\x00\x00" * 16000)
 
     assert len(decode_audio(str(path))) == 16000
+
+
+def test_default_model_comes_from_whisper_model_setting(tmp_path, monkeypatch):
+    monkeypatch.setenv("WHISPER_MODEL", "medium")
+    names = []
+
+    def load(name):
+        names.append(name)
+        return FakeModel()
+
+    transcribe.main([audio_file(tmp_path)], load=load)
+    transcribe.main([audio_file(tmp_path), "--model", "base"], load=load)
+
+    assert names == ["medium", "base"]
+
+
+def test_download_fetches_the_model_without_audio(monkeypatch, capsys):
+    monkeypatch.setenv("WHISPER_MODEL", "medium")
+    names = []
+
+    code = transcribe.main(["--download"], load=names.append)
+
+    assert code == 0
+    assert names == ["medium"]
+    assert "medium" in capsys.readouterr().out
+
+
+def test_no_audio_and_no_download_is_an_error():
+    with pytest.raises(SystemExit) as error:
+        transcribe.main([], load=lambda name: FakeModel())
+
+    assert error.value.code == 2

@@ -39,3 +39,6 @@ Thumbs.db
 *.db
 __init__.py
 db/liquibase.properties
+
+# Local voice samples (personal audio, never commit)
+samples/

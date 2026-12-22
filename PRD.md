@@ -71,7 +71,7 @@ Backend is active in every release (R0–R9). Order and sequencing are in `SPRIN
 - [x] `GET /health` reachable from the browser and from `aura-web` (CORS allows `localhost:3000`).
 - [x] Liquibase update applies and all 10 tables plus the two Liquibase tables exist in the `aura` database.
 - [x] `test_claude.py` returns a greeting from Claude (API key and connection work).
-- [ ] Whisper STT works standalone.
+- [x] Whisper STT works standalone.
 - [ ] Piper TTS works standalone.
 
 ## 9. Open questions

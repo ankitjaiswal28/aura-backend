@@ -1,11 +1,17 @@
 """Transcribe an audio file locally with Whisper.
 
 Usage: venv\\Scripts\\python scripts\\transcribe.py <audio file> [--model small]
+       venv\\Scripts\\python scripts\\transcribe.py --download
+
+The default model is WHISPER_MODEL from .env, or small.
 """
 import argparse
+import os
 import sys
 import time
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 
 def load_model(name):
@@ -21,15 +27,24 @@ def clock(seconds):
 
 
 def main(argv=None, load=load_model):
+    load_dotenv(Path(__file__).resolve().parent.parent / ".env")
     parser = argparse.ArgumentParser(description="Transcribe an audio file with local Whisper.")
-    parser.add_argument("audio", help="audio file (wav, mp3, m4a, ...)")
-    parser.add_argument("--model", default="small", help="Whisper model size (default: small)")
+    parser.add_argument("audio", nargs="?", help="audio file (wav, mp3, m4a, ...)")
+    parser.add_argument("--model", default=os.getenv("WHISPER_MODEL") or "small", help="Whisper model size")
+    parser.add_argument("--download", action="store_true", help="download the model and exit")
     args = parser.parse_args(argv)
+    if not args.audio and not args.download:
+        parser.error("give an audio file, or --download")
 
     # Windows redirects default to cp1252, which cannot print Hindi.
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
+
+    if args.download:
+        load(args.model)
+        print(f"Whisper model ready: {args.model}")
+        return 0
 
     if not Path(args.audio).is_file():
         print(f"File not found: {args.audio}", file=sys.stderr)
