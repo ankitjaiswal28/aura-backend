@@ -44,6 +44,7 @@ API, they don't duplicate its reasoning.
 ## Docs map
 | File | Purpose |
 |---|---|
+| `PRD.md` | What this repo must do, scope, non-goals, acceptance criteria and open questions (read before starting a feature) |
 | `ARCHITECTURE.md` | How the backend is structured (read before structural changes) |
 | `SPRINT_STATUS.md` | Current sprint + open checklist items (source of truth) |
 | `db/README.md` | Liquibase usage and migration convention |
