@@ -41,7 +41,7 @@ echo Login OK.
 
 REM 4. Create database if missing
 set EXISTS=
-for /f %%X in ('"!PSQL!" -h !DBHOST! -p !DBPORT! -U !DBUSER! -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='!DBNAME!'"') do set EXISTS=%%X
+for /f %%X in ('call "!PSQL!" -h !DBHOST! -p !DBPORT! -U !DBUSER! -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='!DBNAME!'"') do set EXISTS=%%X
 if "!EXISTS!"=="1" (
   echo Database !DBNAME! already exists.
 ) else (
