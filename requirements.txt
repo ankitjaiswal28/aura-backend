@@ -5,3 +5,5 @@ anthropic
 sqlalchemy
 psycopg2-binary
 pydantic
+faster-whisper
+av<19  # faster-whisper 1.2.1 cannot decode audio with av 19
