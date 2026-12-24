@@ -72,7 +72,7 @@ Backend is active in every release (R0–R9). Order and sequencing are in `SPRIN
 - [x] Liquibase update applies and all 10 tables plus the two Liquibase tables exist in the `aura` database.
 - [x] `test_claude.py` returns a greeting from Claude (API key and connection work).
 - [x] Whisper STT works standalone.
-- [ ] Piper TTS works standalone.
+- [x] Piper TTS works standalone.
 
 ## 9. Open questions
 1. **Where Aadhaar/PAN live.** Earlier discussion favoured keeping them on the device only; the architecture and CLAUDE.md rule say the hardened S3 bucket, never local disk. Decide which, then make both docs agree.

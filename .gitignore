@@ -42,3 +42,9 @@ db/liquibase.properties
 
 # Local voice samples (personal audio, never commit)
 samples/
+
+# Downloaded voice models
+models/
+
+# speak.py default output
+output.wav

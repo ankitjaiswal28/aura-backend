@@ -43,6 +43,10 @@ REM 5. Download the Whisper speech-to-text model (WHISPER_MODEL in .env)
 echo Downloading the Whisper model - the first run can take several minutes...
 python scripts\transcribe.py --download || (echo [ERROR] Whisper model download failed & exit /b 1)
 
+REM 6. Download the Piper text-to-speech voice (PIPER_VOICE in .env)
+echo Downloading the Piper voice...
+python scripts\speak.py --download || (echo [ERROR] Piper voice download failed & exit /b 1)
+
 echo.
 echo === Setup complete. Next: scripts\run.bat ===
 endlocal
