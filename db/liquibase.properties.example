@@ -1,0 +1,7 @@
+# Copy to db/liquibase.properties (gitignored) and fill in your own values.
+# Run liquibase from the db/ folder.
+changeLogFile=changelog/db.changelog-master.xml
+url=jdbc:postgresql://localhost:5432/aura
+username=your-db-user
+password=your-db-password
+classpath=<path-to-postgresql-jdbc.jar>

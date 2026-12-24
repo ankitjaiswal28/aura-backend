@@ -2,26 +2,31 @@
 
 ## Setup
 
-1. Place this folder at your backend path:
-   `D:\Personal\My Projects\Python\3.13.18\aura-backend`
+Needs Python 3.13 (or 3.12), PostgreSQL, Java 11+ and the Liquibase CLI.
 
-2. Create a virtual environment and install dependencies:
+1. Install everything (venv, dependencies, `.env`, Whisper and Piper models):
    ```
-   python -m venv venv
-   venv\Scripts\activate
-   pip install -r requirements.txt
+   scripts\setup.bat
    ```
 
-3. Copy `.env.example` to `.env` and paste in your real Anthropic API key:
+2. Edit `.env`: set `ANTHROPIC_API_KEY` and `DATABASE_URL`.
+
+3. Create the `aura` database (needs `psql` on your PATH):
    ```
-   copy .env.example .env
+   scripts\setup-db.bat
    ```
-   Then edit `.env` and set `ANTHROPIC_API_KEY=sk-ant-...` (your real key).
+
+4. Create the tables. Copy `db\liquibase.properties.example` to
+   `db\liquibase.properties`, fill it in, then from `db\`:
+   ```
+   liquibase update
+   ```
+   More detail is in [db/README.md](db/README.md).
 
 ## Run the backend
 
 ```
-uvicorn main:app --reload --port 11023
+scripts\run.bat
 ```
 
 Then open in a browser:
@@ -31,36 +36,51 @@ Then open in a browser:
 ## Test your Claude API key
 
 ```
-python test_claude.py
+venv\Scripts\python test_claude.py
 ```
 
+This makes one small paid API call.
+
 If it prints a short AURA-style greeting from Claude, your key and connection are working end to end.
+
+## Tests
+
+```
+venv\Scripts\python -m pip install -r requirements-dev.txt
+```
+```
+venv\Scripts\python -m pytest
+```
+
+## Speech scripts
+
+```
+venv\Scripts\python scripts\transcribe.py <audio file>
+```
+```
+venv\Scripts\python scripts\speak.py "Hello"
+```
 
 ## Folder structure
 
 ```
 aura-backend/
-├── main.py              # FastAPI entrypoint (/health lives here)
+├── main.py               # FastAPI entrypoint (/health lives here)
 ├── requirements.txt
 ├── .env.example
-├── test_claude.py        # standalone Claude API key test
+├── test_claude.py        # manual Claude API key check
+├── scripts/              # setup, run, transcribe.py, speak.py
+├── tests/
 ├── db/
-│   ├── README.md              # Liquibase setup and usage instructions
-│   ├── liquibase.properties    # Liquibase connection config
+│   ├── README.md                     # Liquibase setup and usage instructions
+│   ├── liquibase.properties.example  # connection config template
 │   └── changelog/
-│       ├── db.changelog-master.xml  # master changelog (XML, includes each versioned file)
-│       └── v0-init-schema.sql        # initial schema — all 10 core tables (formatted SQL changesets)
+│       ├── db.changelog-master.xml   # master changelog (includes each versioned file)
+│       └── v0-init-schema.sql        # initial schema, all 10 core tables
 └── app/
-    ├── routes/            # API route handlers go here (add as you build features)
-    ├── models/            # SQLAlchemy ORM models (runtime queries against the Liquibase-managed schema)
-    └── services/          # claude_client.py, stt.py, tts.py, command_router.py go here later
+    ├── routes/           # API route handlers go here
+    ├── models/           # SQLAlchemy ORM models
+    └── services/         # claude_client.py, stt.py, tts.py, command_router.py go here later
 ```
 
-## Sprint 1 checklist progress
-- [x] FastAPI backend scaffold created
-- [x] Basic /health endpoint
-- [x] Database schema — Liquibase changelogs created and verified (see db/README.md)
-- [ ] Local STT (Whisper) working standalone
-- [ ] Local TTS (Piper) working standalone
-- [ ] Android app shell created
-- [ ] Next.js web app shell created
+Sprint progress is tracked in [SPRINT_STATUS.md](SPRINT_STATUS.md).

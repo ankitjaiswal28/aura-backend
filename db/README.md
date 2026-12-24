@@ -7,7 +7,7 @@ master changelog including versioned, formatted-SQL changeset files.
 ## Folder structure
 ```
 db/
-├── liquibase.properties          # connection config
+├── liquibase.properties.example  # copy to liquibase.properties (gitignored)
 └── changelog/
     ├── db.changelog-master.xml     # includes each versioned file, in order
     └── v0-init-schema.sql           # initial schema — all 10 core tables
@@ -26,7 +26,10 @@ Follow the same pattern as `ecm-backend/services/application_service/changelog`:
 
   --changeset ankit:11
   ALTER TABLE tasks ADD COLUMN priority SMALLINT;
+  --rollback ALTER TABLE tasks DROP COLUMN priority;
   ```
+- Every changeset needs its own `--rollback` line: Liquibase cannot work one out
+  for formatted SQL.
 - Never edit an already-applied changeset — Liquibase tracks each one by
   file+id+author in the `databasechangelog` table; a modified already-run
   changeset causes a checksum mismatch on the next `update`.
@@ -38,8 +41,8 @@ Follow the same pattern as `ecm-backend/services/application_service/changelog`:
 - The Postgres JDBC driver on Liquibase's classpath
 
 ## Apply all changesets
-Update `liquibase.properties` with your real username/password, then from
-the `db/` folder:
+Copy `liquibase.properties.example` to `liquibase.properties` (gitignored),
+fill in your username, password and JDBC driver path, then from the `db/` folder:
 ```
 liquibase --classpath=<path-to-postgresql-jdbc.jar> update
 ```
