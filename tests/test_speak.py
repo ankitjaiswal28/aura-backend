@@ -17,9 +17,10 @@ def isolated(tmp_path, monkeypatch):
     # Tests must not depend on the developer's own .env file or downloaded voices.
     monkeypatch.setattr(speak, "load_dotenv", lambda *args, **kwargs: None)
     monkeypatch.delenv("PIPER_VOICE", raising=False)
+    monkeypatch.delenv("PIPER_VOICE_HI", raising=False)
     voices = tmp_path / "voices"
     voices.mkdir()
-    for name in ("en_US-ryan-medium", "en_US-joe-medium"):
+    for name in ("en_US-ryan-medium", "en_US-joe-medium", "hi_IN-priyamvada-medium", "hi_IN-rohan-medium"):
         (voices / f"{name}.onnx").write_bytes(b"x")
         (voices / f"{name}.onnx.json").write_bytes(b"x")
     monkeypatch.setattr(speak, "VOICES_DIR", voices)
@@ -113,14 +114,15 @@ def test_broken_voice_file_gives_a_message(capsys):
     assert "bad model" in capsys.readouterr().err
 
 
-def test_download_fetches_the_voice_without_text(capsys):
+def test_download_fetches_both_voices_without_text(capsys):
     calls = []
 
     code = speak.main(["--download"], load=never_load, download=lambda *args: calls.append(args))
 
     assert code == 0
-    assert calls == [("en_US-ryan-medium", speak.VOICES_DIR)]
-    assert "en_US-ryan-medium" in capsys.readouterr().out
+    assert calls == [("en_US-ryan-medium", speak.VOICES_DIR), ("hi_IN-priyamvada-medium", speak.VOICES_DIR)]
+    out = capsys.readouterr().out
+    assert "en_US-ryan-medium" in out and "hi_IN-priyamvada-medium" in out
 
 
 def test_failed_download_gives_a_message(capsys):
@@ -152,3 +154,32 @@ def test_real_voice_produces_speech(tmp_path, monkeypatch):
     with wave.open(str(tmp_path / "output.wav")) as wav:
         assert wav.getnframes() / wav.getframerate() > 0.5
         assert any(wav.readframes(wav.getnframes()))
+
+
+def test_hindi_script_uses_the_hindi_voice(monkeypatch):
+    names = []
+
+    def load(path):
+        names.append(path.name)
+        return FakeVoice()
+
+    speak.main(["आपकी meeting कल है।"], load=load)
+    speak.main(["Your meeting is tomorrow."], load=load)
+    monkeypatch.setenv("PIPER_VOICE_HI", "hi_IN-rohan-medium")
+    speak.main(["नमस्ते"], load=load)
+    speak.main(["नमस्ते", "--voice", "en_US-joe-medium"], load=load)
+
+    assert names == [
+        "hi_IN-priyamvada-medium.onnx",
+        "en_US-ryan-medium.onnx",
+        "hi_IN-rohan-medium.onnx",
+        "en_US-joe-medium.onnx",
+    ]
+
+
+def test_download_with_a_voice_fetches_only_that_one():
+    calls = []
+
+    speak.main(["--download", "--voice", "en_US-joe-medium"], download=lambda name, folder: calls.append(name))
+
+    assert calls == ["en_US-joe-medium"]

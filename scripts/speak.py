@@ -3,10 +3,12 @@
 Usage: venv\\Scripts\\python scripts\\speak.py "text" [--voice NAME] [--out output.wav]
        venv\\Scripts\\python scripts\\speak.py --download
 
-The default voice is PIPER_VOICE from .env, or en_US-ryan-medium.
+Text with Hindi script uses PIPER_VOICE_HI (hi_IN-priyamvada-medium); other text
+uses PIPER_VOICE (en_US-ryan-medium). --voice overrides both.
 """
 import argparse
 import os
+import re
 import sys
 import wave
 from pathlib import Path
@@ -16,6 +18,8 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parent.parent
 VOICES_DIR = ROOT / "models" / "piper"
 DEFAULT_VOICE = "en_US-ryan-medium"
+DEFAULT_HINDI_VOICE = "hi_IN-priyamvada-medium"
+DEVANAGARI = re.compile(r"[\u0900-\u097F]")
 
 
 def load_voice(model_path):
@@ -35,7 +39,7 @@ def main(argv=None, load=load_voice, download=download_voice):
     load_dotenv(ROOT / ".env")
     parser = argparse.ArgumentParser(description="Speak text into a WAV file with local Piper.")
     parser.add_argument("text", nargs="?", help="what to say (put it in quotes)")
-    parser.add_argument("--voice", default=os.getenv("PIPER_VOICE") or DEFAULT_VOICE, help="Piper voice name")
+    parser.add_argument("--voice", help="Piper voice name (default: chosen from the text)")
     parser.add_argument("--out", default="output.wav", help="WAV file to write")
     parser.add_argument("--download", action="store_true", help="download the voice and exit")
     args = parser.parse_args(argv)
@@ -47,18 +51,23 @@ def main(argv=None, load=load_voice, download=download_voice):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
 
+    english = os.getenv("PIPER_VOICE") or DEFAULT_VOICE
+    hindi = os.getenv("PIPER_VOICE_HI") or DEFAULT_HINDI_VOICE
+
     if args.download:
-        try:
-            download(args.voice, VOICES_DIR)
-        except Exception as error:
-            print(f"Could not download {args.voice}: {error}", file=sys.stderr)
-            return 1
-        print(f"Piper voice ready: {args.voice}")
+        for name in [args.voice] if args.voice else [english, hindi]:
+            try:
+                download(name, VOICES_DIR)
+            except Exception as error:
+                print(f"Could not download {name}: {error}", file=sys.stderr)
+                return 1
+            print(f"Piper voice ready: {name}")
         return 0
 
-    model = VOICES_DIR / f"{args.voice}.onnx"
+    voice_name = args.voice or (hindi if DEVANAGARI.search(args.text) else english)
+    model = VOICES_DIR / f"{voice_name}.onnx"
     if not model.is_file() or not Path(f"{model}.json").is_file():
-        print(f"Voice not downloaded: {args.voice}. Run speak.py --download --voice {args.voice}", file=sys.stderr)
+        print(f"Voice not downloaded: {voice_name}. Run speak.py --download --voice {voice_name}", file=sys.stderr)
         return 2
 
     out = Path(args.out)

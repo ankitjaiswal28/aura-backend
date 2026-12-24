@@ -17,6 +17,7 @@ def no_real_env(monkeypatch):
     # Tests must not depend on the developer's own .env file.
     monkeypatch.setattr(transcribe, "load_dotenv", lambda *args, **kwargs: None)
     monkeypatch.delenv("WHISPER_MODEL", raising=False)
+    monkeypatch.delenv("WHISPER_LANGUAGE", raising=False)
 
 
 def segment(start, end, text):
@@ -52,10 +53,9 @@ def test_prints_timestamped_lines_summary_and_full_text(tmp_path, capsys):
     assert "[00:00:02 -> 01:01:01] world." in out
     assert "Language: en (90%)" in out
     assert "Text: Hello world." in out
-    assert model.kwargs == {"vad_filter": True}
 
 
-def test_model_defaults_to_small_and_can_be_changed(tmp_path):
+def test_model_defaults_to_turbo_and_can_be_changed(tmp_path):
     names = []
 
     def load(name):
@@ -65,7 +65,7 @@ def test_model_defaults_to_small_and_can_be_changed(tmp_path):
     transcribe.main([audio_file(tmp_path)], load=load)
     transcribe.main([audio_file(tmp_path), "--model", "base"], load=load)
 
-    assert names == ["small", "base"]
+    assert names == ["large-v3-turbo", "base"]
 
 
 def test_each_line_is_printed_before_the_next_is_transcribed(tmp_path, capsys):
@@ -163,3 +163,43 @@ def test_no_audio_and_no_download_is_an_error():
         transcribe.main([], load=lambda name: FakeModel())
 
     assert error.value.code == 2
+
+
+def test_listens_for_hindi_mixed_with_english_by_default(tmp_path):
+    model = FakeModel()
+
+    transcribe.main([audio_file(tmp_path)], load=lambda name: model)
+
+    assert model.kwargs["language"] == "hi"
+    assert model.kwargs["beam_size"] == 1
+    assert model.kwargs["vad_filter"] is True
+    assert "meeting" in model.kwargs["initial_prompt"]
+
+
+def test_language_setting_auto_leaves_detection_to_whisper(tmp_path, monkeypatch):
+    monkeypatch.setenv("WHISPER_LANGUAGE", "auto")
+    model = FakeModel()
+
+    transcribe.main([audio_file(tmp_path)], load=lambda name: model)
+
+    assert model.kwargs == {"vad_filter": True, "beam_size": 1}
+
+
+def test_another_language_gets_no_hindi_prompt(tmp_path, monkeypatch):
+    monkeypatch.setenv("WHISPER_LANGUAGE", "en")
+    model = FakeModel()
+
+    transcribe.main([audio_file(tmp_path)], load=lambda name: model)
+
+    assert model.kwargs == {"vad_filter": True, "beam_size": 1, "language": "en"}
+
+
+@pytest.mark.parametrize("cores, threads", [(12, 8), (4, 4)])
+def test_model_uses_up_to_eight_threads(monkeypatch, cores, threads):
+    seen = {}
+    monkeypatch.setattr("faster_whisper.WhisperModel", lambda name, **kwargs: seen.update(kwargs))
+    monkeypatch.setattr(transcribe.os, "cpu_count", lambda: cores)
+
+    transcribe.load_model("large-v3-turbo")
+
+    assert seen["cpu_threads"] == threads

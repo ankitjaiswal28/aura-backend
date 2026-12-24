@@ -61,6 +61,12 @@ venv\Scripts\python scripts\transcribe.py <audio file>
 venv\Scripts\python scripts\speak.py "Hello"
 ```
 
+Listening uses Whisper `large-v3-turbo`, set for Hindi mixed with English (about
+4 GB of memory, and 10-14 s per recording on a laptop CPU). Speaking picks the
+Hindi voice when the text is in Hindi script and the English voice otherwise,
+so write Hindi as नमस्ते, not "namaste". Both voices are CC BY-NC-SA 4.0
+(non-commercial). Settings are in `.env.example`.
+
 ## Folder structure
 
 ```
