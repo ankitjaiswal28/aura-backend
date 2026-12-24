@@ -49,8 +49,8 @@ right now — don't start unrelated work in it just because a session is open.
 **Mobile**
 - [x] React Native overlay files created (App.js, HomeScreen.js, api.js) — still in the old `aura-mobile` folder, to be applied to `AURA/`
 - [x] Real RN project generated: `AURA` (React Native 0.89.0, package `com.aura`) at `D:\Personal\My Projects\Mobile App\AURA`
-- [ ] Convert generated TypeScript files to JavaScript (project rule: JS, no TS)
-- [ ] Overlay applied, confirmed running on the emulator (Pixel 8, API 36), backend health check passes
+- [x] Convert generated TypeScript files to JavaScript (project rule: JS, no TS)
+- [x] Overlay applied, confirmed running on the emulator (Pixel 8, API 36), backend health check passes
 
 ## Next Sprint (do not start early)
 **Sprint 2 — R1: Core Voice Loop** — push-to-talk mic input, STT→Claude→TTS
@@ -68,4 +68,4 @@ condensed version Claude Code actually needs.
 The same file exists in `aura-backend`, `aura-web` and the mobile project (`AURA`, in both `Mobile App` and `Mobile App\AURA`).
 When you tick a box in one repo, copy the updated file over the other two
 (or tell the user to) so every Claude Code session sees the same state.
-Last synced: 2026-12-11 (projects renamed and moved to D:\Personal\My Projects).
+Last synced: 2026-12-24 (projects renamed and moved to D:\Personal\My Projects).
