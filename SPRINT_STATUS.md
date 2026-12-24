@@ -6,7 +6,7 @@
 > to do next — no need to re-explain verbally each time.
 
 ## Current Sprint
-**Sprint 1 — R0: Foundation** (Backend, Web, Mobile scaffolds)
+**Sprint 2 — R1: Core Voice Loop** (Backend, Mobile)
 
 ## Where things live
 - Backend (`aura-backend`): `D:\Personal\My Projects\Python\3.13.18\aura-backend`
@@ -33,7 +33,7 @@ current sprint before starting work in any one of them.
 If a repo shows "—" for the current sprint, there is nothing to build there
 right now — don't start unrelated work in it just because a session is open.
 
-## Sprint 1 Checklist (current)
+## Sprint 1 Checklist (done 2026-12-24)
 
 **Backend**
 - [x] FastAPI scaffold + /health endpoint
@@ -47,21 +47,32 @@ right now — don't start unrelated work in it just because a session is open.
 - [x] Backend health-check wired on homepage
 
 **Mobile**
-- [x] React Native overlay files created (App.js, HomeScreen.js, api.js) — still in the old `aura-mobile` folder, to be applied to `AURA/`
+- [x] React Native overlay files created (App.js, HomeScreen.js, api.js) — from the old `jarvis-mobile` folder
 - [x] Real RN project generated: `AURA` (React Native 0.89.0, package `com.aura`) at `D:\Personal\My Projects\Mobile App\AURA`
 - [x] Convert generated TypeScript files to JavaScript (project rule: JS, no TS)
 - [x] Overlay applied, confirmed running on the emulator (Pixel 8, API 36), backend health check passes
 
+## Sprint 2 Checklist (current)
+**Sprint 2 — R1: Core Voice Loop**. Backend + Mobile only.
+
+**Backend**
+- [ ] STT→Claude→TTS loop
+- [ ] System prompt
+
+**Mobile**
+- [ ] Push-to-talk mic input
+- [ ] Basic chat screen
+- [ ] Spoken answer played back
+
 ## Next Sprint (do not start early)
-**Sprint 2 — R1: Core Voice Loop** — push-to-talk mic input, STT→Claude→TTS
-loop, basic chat screen, system prompt. Backend + Mobile only.
+**Sprint 3–4 — R2: Continuous Listening + Routing**. Backend + Mobile only.
 
 ---
 Full detail (formal requirements, cost estimates, complete 17-sprint plan)
-lives in `C:\Users\ankit.jaiswal\OneDrive - Hridayam Soft Solutions Private Limited\Personal\Documentation\AURA\`
+lives in `C:\Users\ankit.jaiswal\OneDrive - Hridayam Soft Solutions Pvt. Ltd\Personal\Documentation\JARVIS\`
 — for human reference, not required reading for a coding session:
-`aura_brd_development_plan.docx`, `aura_sprint_release_plan.docx`,
-`aura_build_checklist.docx`. This file (SPRINT_STATUS.md) is the
+`jarvis_brd_development_plan.docx`, `jarvis_sprint_release_plan.docx`,
+`jarvis_build_checklist.docx`. This file (SPRINT_STATUS.md) is the
 condensed version Claude Code actually needs.
 
 ## Keeping this file in sync
