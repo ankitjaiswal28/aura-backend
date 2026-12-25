@@ -25,6 +25,30 @@ Claude API      PostgreSQL         Third-party APIs
                                     Veo, OpenAI, Framer…)
 ```
 
+## What exists today (end of Sprint 2)
+
+| Part | Files |
+|---|---|
+| `GET /`, `GET /health`, CORS | `main.py` |
+| `WS /voice`: one connection is one conversation | `app/routes/voice.py` |
+| A turn: speech to text, model reply, sentence-by-sentence speech | `app/services/voice_turn.py` |
+| Local Whisper and Piper | `app/services/stt_service.py`, `tts_service.py` |
+| Claude (default), OpenAI, Gemini | `app/services/llm/` |
+| Initial database schema, not used by any code yet | `db/changelog/` |
+
+**Everything else below is the plan**, not built: the command router, action
+registry, integrations, ORM models, S3 and background workers.
+
+`/voice` details:
+
+- Only listed origins may open it (`VOICE_ORIGINS`); it has no login, and the
+  server listens on this PC only by default.
+- A recording is m4a or wav, up to 5 MB and 60 s; decoding stops past 60 s.
+- One transcription runs at a time, also after a client disconnects.
+- At most 2 recordings wait on a connection; more closes it.
+- Audio is handled in memory and never written to disk. History (20 turns) lives
+  only as long as the connection. Only text goes to the model provider.
+
 ## Core Components
 
 ### 1. API Layer (`app/routes/`)
@@ -64,18 +88,24 @@ One module per external integration, each isolated so a change to one provider d
 Schema is managed via **Liquibase** — an XML master changelog (`db/changelog/db.changelog-master.xml`) including versioned, formatted-SQL changeset files (`v0-init-schema.sql`, `v1-...sql`, etc.), matching the same convention used in other Hridayam Soft projects (e.g. ecm-backend). See `db/README.md`. `app/models/` holds the SQLAlchemy ORM models used at runtime to query the schema Liquibase creates; the two are kept in sync manually (Liquibase owns schema changes, SQLAlchemy only reads/writes rows). Core tables: `users`, `tasks`, `task_history`, `reminders`, `mom_records`, `command_log`, `linked_accounts`, `bill_schedules`, `known_people`, `voice_profiles`.
 
 ### 7. Storage
-Sensitive and bulk data lives in S3, not on the backend's local disk (see the BRD's S3 Storage Architecture): `aura-sensitive-docs`, `aura-documents`, `aura-mom-records`, `aura-media`, `aura-backups`. The backend only ever holds short-lived temp files (e.g., audio mid-processing) on local SSD.
+Sensitive and bulk data lives in S3, not on the backend's local disk (see the BRD's S3 Storage Architecture): `aura-sensitive-docs`, `aura-documents`, `aura-mom-records`, `aura-media`, `aura-backups`. Today nothing is stored: audio stays in memory.
 
 ### 8. Background Workers
 Scheduled/queued jobs (Redis-backed) for anything that can't happen inline with a request: email polling, Account Aggregator sync, backlog-notification processing, bill-due-date scanning.
 
-## Request Flow — Voice Command Example
-1. Mobile app streams transcribed text to `POST /command`
+## Request Flow
+
+**Today (spoken conversation):** the app sends a recording on `WS /voice`; the
+server streams back `status`, `transcript`, `reply_delta`, `audio` (followed by
+WAV bytes), then `done` or `error`.
+
+**Planned (voice commands):**
+1. The transcribed or typed text goes to the command router
 2. Command router sends it to Claude with the action registry as context
 3. Claude returns a structured action (e.g., `{"action": "add_task", "title": "...", "eta": "Friday"}`)
 4. If irreversible/cost-incurring → response includes a confirmation prompt; mobile app shows it, user confirms, a second call executes it
 5. Otherwise → backend executes directly (e.g., inserts the task), logs it to `command_log`, returns a spoken-ready response string
-6. Mobile app speaks the result via local TTS
+6. The backend speaks the result with Piper and the app plays it
 
 ## Security Boundaries (non-negotiable, enforced at this layer)
 - No endpoint ever accepts or stores an OTP or payment PIN.
