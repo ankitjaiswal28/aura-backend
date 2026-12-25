@@ -32,6 +32,18 @@ def speech_options():
     return options
 
 
+def _check_length(audio):
+    """Stop decoding at the limit: a small file can hold hours of sound."""
+    import av
+
+    seconds = 0.0
+    with av.open(io.BytesIO(audio), mode="r", metadata_errors="ignore") as container:
+        for frame in container.decode(audio=0):
+            seconds += frame.samples / frame.sample_rate
+            if seconds > MAX_SECONDS + 1:
+                raise BadAudio("The recording is too long.")
+
+
 def transcribe_bytes(model, audio):
     """Return what was said in the recording, or "" when there is no speech."""
     from faster_whisper.audio import decode_audio
@@ -39,7 +51,10 @@ def transcribe_bytes(model, audio):
     if len(audio) > MAX_BYTES:
         raise BadAudio("The recording is too large.")
     try:
+        _check_length(audio)
         samples = decode_audio(io.BytesIO(audio), sampling_rate=SAMPLE_RATE)
+    except BadAudio:
+        raise
     except Exception as error:
         raise BadAudio("The recording could not be read.") from error
     if len(samples) == 0:

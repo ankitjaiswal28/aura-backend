@@ -38,3 +38,14 @@ def test_silence_gives_empty_text():
 def test_bad_recordings_are_refused(audio):
     with pytest.raises(stt_service.BadAudio):
         stt_service.transcribe_bytes(Model("x"), audio)
+
+
+def test_a_long_recording_is_refused_before_it_is_fully_decoded(monkeypatch):
+    from faster_whisper import audio
+
+    def decode(*args, **kwargs):
+        raise AssertionError("decoded the whole file")
+
+    monkeypatch.setattr(audio, "decode_audio", decode)
+    with pytest.raises(stt_service.BadAudio, match="too long"):
+        stt_service.transcribe_bytes(Model("x"), wav(61))

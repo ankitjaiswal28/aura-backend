@@ -11,6 +11,8 @@ from app.services.voice_turn import run_turn
 router = APIRouter()
 # What the React Native app on the emulator sends, and local tools.
 DEFAULT_ORIGINS = "http://10.0.2.2:11023,http://localhost:11023"
+# The app sends one recording and waits; each queued one costs a model call.
+MAX_WAITING = 2
 
 
 def _origin_allowed(origin):
@@ -21,12 +23,15 @@ def _origin_allowed(origin):
 
 
 async def _receive(websocket, inbox):
-    """Collect messages until the phone disconnects."""
+    """Collect messages until the phone disconnects or sends too many."""
     while True:
         message = await websocket.receive()
         if message["type"] == "websocket.disconnect":
             return
-        await inbox.put(message)
+        if inbox.full():
+            await websocket.close(code=1008)
+            return
+        inbox.put_nowait(message)
 
 
 async def _answer(websocket, inbox):
@@ -52,7 +57,7 @@ async def voice(websocket: WebSocket):
         await websocket.close(code=1008)
         return
     await websocket.accept()
-    inbox = asyncio.Queue()
+    inbox = asyncio.Queue(maxsize=MAX_WAITING)
     # A disconnect cancels the turn, which closes the model's stream. anyio's task
     # group, so cancelling the connection itself unwinds cleanly too.
     async with anyio.create_task_group() as tasks:

@@ -101,3 +101,20 @@ def test_disconnect_mid_turn_closes_the_model_stream(monkeypatch):
             pass
         ws.close()
         assert llm.closed.wait(5)
+
+
+def test_a_flood_of_recordings_closes_the_connection(monkeypatch):
+    # One being answered and two waiting is already more than the app ever sends.
+    llm = StuckLLM()
+    with use(monkeypatch, llm).websocket_connect("/voice") as ws:
+        ws.send_bytes(b"first")
+        while ws.receive_json()["type"] != "reply_delta":
+            pass
+        for _ in range(3):
+            ws.send_bytes(b"more")
+        message = ws.receive()
+        while message["type"] != "websocket.close":
+            message = ws.receive()
+
+    assert message["code"] == 1008
+    assert llm.closed.wait(5)
