@@ -41,7 +41,7 @@ Seeing progress matters: a silent screen looks like a failure.
 | Memory | Current conversation only, nothing saved |
 | Delivery | Streaming over a WebSocket |
 | Language | Reply in the language the user spoke; Hindi words in Devanagari, English words in Latin letters |
-| Voice | Male and friendly. Hindi voice: `pratham` or `rohan`, to be picked from samples |
+| Voice | Male and friendly. Hindi voice: `hi_IN-pratham-medium` (chosen from samples; CC BY-NC-SA 4.0, personal non-commercial use only) |
 
 ## Backend
 
@@ -122,4 +122,4 @@ A Hindi-English question asked on the emulator shows the transcript and reply an
 
 ## Open
 
-- Which male Hindi voice. Check its licence before settling.
+- Nothing. Implementation sets `PIPER_VOICE_HI` and the default in `speak.py` to the chosen voice.
