@@ -14,27 +14,9 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-DEFAULT_MODEL = "large-v3-turbo"
-# Shows Whisper the style to write: Hindi in Devanagari, English words in Latin letters.
-MIXED_PROMPT = "यह Hindi और English mixed बातचीत है। Kal मेरी meeting है, please reminder set कर दो।"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-
-def load_model(name):
-    from faster_whisper import WhisperModel
-
-    return WhisperModel(name, device="cpu", compute_type="int8", cpu_threads=min(8, os.cpu_count() or 4))
-
-
-def speech_options():
-    # beam_size 1 was about as accurate as the default 5 on our recordings, and faster.
-    options = {"vad_filter": True, "beam_size": 1}
-    language = os.getenv("WHISPER_LANGUAGE") or "hi"
-    if language != "auto":
-        options["language"] = language
-    if language == "hi":
-        options["initial_prompt"] = MIXED_PROMPT
-    return options
-
+from app.services.stt_service import DEFAULT_MODEL, load_model, speech_options  # noqa: E402
 
 def clock(seconds):
     minutes, secs = divmod(int(seconds), 60)
