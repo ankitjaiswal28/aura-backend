@@ -84,6 +84,7 @@ right now — don't start unrelated work in it just because a session is open.
 ## Parked ideas (asked 2026-12-25, sprint not decided)
 - [ ] Live voice-to-text while speaking (suggested: Sarvam AI streaming; needs its API key, has a per-use cost, audio leaves the laptop)
 - [ ] Marathi and Sindhi support, speech in and spoken reply (backend now forces Hindi; no confirmed local voice for either)
+- [ ] Keep recorded audio and search it later (builds on the Sprint 9–10 recording feature): overlapping audio chunks in file storage (disk or MinIO), a vector database holding each chunk's transcript embedding, file path and start/end time, so AURA can answer questions from recordings (RAG) and join the matching chunks into a clip with ffmpeg; needs consent before recording other people (added 2026-12-25)
 - Weather and other live information: already planned as live web search, Sprints 9–10
 
 ---
@@ -98,4 +99,4 @@ condensed version Claude Code actually needs.
 The same file exists in `aura-backend`, `aura-web` and the mobile project (`AURA`, in both `Mobile App` and `Mobile App\AURA`).
 When you tick a box in one repo, copy the updated file over the other two
 (or tell the user to) so every Claude Code session sees the same state.
-Last synced: 2026-12-25 (continuous call mode added to Sprint 3–4).
+Last synced: 2026-12-25 (recorded-audio search added to parked ideas).
