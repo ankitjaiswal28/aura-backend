@@ -142,6 +142,8 @@ It says:
 | No speech found | `no_speech` |
 | Model provider unreachable, rate limited or key rejected | `llm_failed` |
 | Voice output fails (the reply text still arrives) | `tts_failed` |
+| The reply hit the length limit | `reply_cut_off` |
+| The model declined to answer | `reply_refused` |
 
 ## Mobile (built in the mobile project)
 

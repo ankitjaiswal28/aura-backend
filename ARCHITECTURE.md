@@ -46,8 +46,8 @@ Any action flagged as irreversible or cost-incurring is held in a **confirmation
 ### 3. Action Registry (`app/services/action_registry.py`)
 A structured, versioned list of every action AURA can take, described the same way Claude tool-use definitions are — name, description, parameters. This is what Claude reasons against when classifying intent, and what the command router uses to know how to dispatch each action.
 
-### 4. Claude Client (`app/services/claude_client.py`)
-Wraps all Anthropic API calls: intent classification, general Q&A, vision (camera Q&A), MoM generation, and financial/task summarization. Centralized so model version, system prompt, and API key handling live in exactly one place.
+### 4. Model Providers (`app/services/llm/`)
+One interface for the language model, with one file each for Claude (default), OpenAI and Gemini, picked by `LLM_PROVIDER` / `LLM_MODEL`. Model, system prompt and API key handling live here only. Spoken conversation uses it today (`app/services/voice_turn.py`, `WS /voice`); intent classification, vision, MoM and summaries are later sprints.
 
 ### 5. Integration Services (`app/services/`)
 One module per external integration, each isolated so a change to one provider doesn't ripple elsewhere:
@@ -84,4 +84,4 @@ Scheduled/queued jobs (Redis-backed) for anything that can't happen inline with 
 - Sensitive document endpoints require the hardened S3 bucket path, never local disk or a general-purpose bucket.
 
 ## Tech Stack
-FastAPI · PostgreSQL · Liquibase (schema migrations) · Redis · SQLAlchemy (ORM, runtime queries only) · Anthropic SDK · AWS S3 · Uvicorn
+FastAPI · PostgreSQL · Liquibase (schema migrations) · Redis · SQLAlchemy (ORM, runtime queries only) · Anthropic, OpenAI and Google GenAI SDKs · AWS S3 · Uvicorn

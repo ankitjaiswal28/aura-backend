@@ -67,6 +67,29 @@ Hindi voice when the text is in Hindi script and the English voice otherwise,
 so write Hindi as नमस्ते, not "namaste". Both voices are CC BY-NC-SA 4.0
 (non-commercial). Settings are in `.env.example`.
 
+## Voice endpoint
+
+`ws://localhost:11023/voice` — one connection is one conversation. Send a
+recording (m4a or wav, up to 60 s or 5 MB) as one binary message. The server
+sends back `status`, `transcript`, `reply_delta` and `audio` messages (each
+`audio` is followed by the WAV bytes of one sentence), then `done`, or an
+`error` with a code. History lasts as long as the connection.
+
+The server loads Whisper when it starts, so startup takes a while and fails if
+the model settings below are wrong.
+
+## Which model writes the replies
+
+Set in `.env`, then restart the backend:
+
+| `LLM_PROVIDER` | Key needed | `LLM_MODEL` |
+|---|---|---|
+| `claude` (default) | `ANTHROPIC_API_KEY` | default `claude-haiku-5-5` |
+| `openai` | `OPENAI_API_KEY` | required |
+| `gemini` | `GEMINI_API_KEY` (use a paid key) | required |
+
+Every reply is a paid API call. There is no automatic switch between providers.
+
 ## Folder structure
 
 ```

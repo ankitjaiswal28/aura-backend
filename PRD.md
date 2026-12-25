@@ -4,7 +4,7 @@
 **Source:** condensed from this repo's `ARCHITECTURE.md`, `CLAUDE.md`, `SPRINT_STATUS.md` and the product requirements Ankit has stated. The full BRD (`aura_brd_development_plan.docx`) is the formal reference; where this file and the BRD differ, the BRD wins and this file should be corrected.
 
 ## 1. Purpose
-AURA is a personal, voice-first AI assistant for one user (Ankit). `aura-backend` is the only component that reasons: it talks to Claude, third-party APIs and the database. The mobile app (React Native) and the web dashboard (Next.js) are thin clients that call this API.
+AURA is a personal, voice-first AI assistant for one user (Ankit). `aura-backend` is the only component that reasons: it talks to the language model (Claude by default; OpenAI or Gemini by setting), third-party APIs and the database. The mobile app (React Native) and the web dashboard (Next.js) are thin clients that call this API.
 
 ## 2. Users and callers
 - **Primary user:** Ankit (single-user system; no multi-tenant requirement).
@@ -29,8 +29,8 @@ Each item is tagged with the release it belongs to in the sprint plan where know
 |---|---|---|
 | B-1 | `GET /health` returns `{"status":"ok","service":"aura-backend"}`; runs on port 11023 in dev | R0 |
 | B-2 | Liquibase-managed schema for users, tasks, task_history, reminders, mom_records, command_log, linked_accounts, bill_schedules, known_people, voice_profiles | R0 |
-| B-3 | Central Claude client (`claude_client.py`): model, system prompt and API key live in one place | R1 |
-| B-4 | Speech loop support: STT → Claude → TTS orchestration (local Whisper / Piper, XTTS for voice cloning, cloud fallback only if chosen) | R0–R1 |
+| B-3 | Central model client (`app/services/llm/`): Claude by default, OpenAI or Gemini by setting; model, system prompt and API key live in one place | R1 |
+| B-4 | Speech loop support: STT → model → TTS orchestration (local Whisper / Piper, XTTS for voice cloning, cloud fallback only if chosen) | R0–R1 |
 | B-5 | Command router: `POST /command` classifies an utterance against the action registry and dispatches by tier (native, deep link, MCP, accessibility/WebView, content generation) | R2 |
 | B-6 | Action registry: versioned list of every action with name, description, parameters | R2 |
 | B-7 | Confirmation gate: irreversible or cost-incurring actions are held until the user approves, then executed by a second call | R2 |
@@ -76,7 +76,7 @@ Backend is active in every release (R0–R9). Order and sequencing are in `SPRIN
 
 ## 9. Open questions
 1. **Where Aadhaar/PAN live.** Earlier discussion favoured keeping them on the device only; the architecture and CLAUDE.md rule say the hardened S3 bucket, never local disk. Decide which, then make both docs agree.
-2. **STT/TTS location:** on-device (Whisper/Piper) or on the backend, per tier? Decides what `stt_service` and `tts_service` actually do.
+2. ~~**STT/TTS location**~~ Decided 2026-12-25: on the backend (Whisper/Piper). See `docs/superpowers/specs/2026-12-25-core-voice-loop-design.md`.
 3. **Account Aggregator:** access needs a licensed AA/FIU partner; which provider, and is a sandbox enough for early sprints?
 4. **Email providers:** Gmail only first, or Outlook in the same release?
 5. **Content-generation vendors:** which ones are in scope for v1, given they cost money per call?
