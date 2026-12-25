@@ -73,10 +73,34 @@ Speech work runs off the event loop so messages keep flowing. Audio is handled i
 
 ### Claude *(my calls)*
 
-- Model from `CLAUDE_MODEL` in `.env`, default `claude-opus-5-6`, effort `low` to keep replies quick. It costs $4 per million input tokens and $20 per million output tokens. `claude-sonnet-5-6` is half the price. This model requires 30-day data retention on the API account.
-- Server-side refusal fallback on (`fallbacks="default"`, beta `server-side-fallback-2026-07-01`).
+- Model from `CLAUDE_MODEL` in `.env`. Proposed start: `claude-haiku-5-5`, effort `low` (awaiting Ankit's choice; see Model comparison). Moving to `claude-sonnet-5-6` or `claude-opus-5-6` is a settings change, apart from refusal fallback, which Haiku does not have and those do, and Opus's 30-day data retention requirement.
 - History: text of the last 20 turns, kept in memory for the connection. A failed turn is not added.
 - A reply that ends in `refusal` or `max_tokens` is reported to the user, not passed off as complete.
+
+## Model comparison (checked 2026-12-25)
+
+Assumes 50 questions a day, each about 2,000 input and 400 output tokens, at ₹92.87 to the dollar. These token counts are estimates. No caching discount; taxes and bank charges extra.
+
+| Model | Input $/1M | Output $/1M | About ₹ a month | Note |
+|---|---|---|---|---|
+| Claude Haiku 5.5 | 0.1 | 0.5 | ₹56 | Proposed start |
+| Claude Sonnet 5.6 | 2 | 10 | ₹1,114 | Step up if answers are weak |
+| Claude Opus 5.6 | 4 | 20 | ₹2,229 | Too costly for now |
+| OpenAI gpt-6-luna | 0.1 | 0.5 | ₹56 | Needs a second provider adapter |
+| OpenAI gpt-6.1-terra | 1 | 5 | ₹557 | Needs a second provider adapter |
+| OpenAI gpt-6.2-sol | 2 | 10 | ₹1,114 | Needs a second provider adapter |
+| Gemini 3.1 Flash-Lite | 0.25 | 1.5 | ₹153 | Shuts down 2027-05-07 |
+| Gemini 3.5 Flash-Lite | 0.3 | 2.5 | ₹223 | Needs a second provider adapter |
+| Gemini 3.8 Flash | 0.75 | 3.75 | ₹418 | Price doubles 2027-01-01 |
+| Gemini 4 Carbon | 4 | 20 | ₹2,229 | Too costly for now |
+
+| Local model on the laptop | none | none | ₹0 | Not installed or measured |
+
+- Gemini has a free tier for its Flash models, but Google uses free-tier content to improve its products. Not suitable for personal conversations.
+- A local model would share a 16 GB laptop with no dedicated GPU with Whisper and the emulator. Expect slow replies and weaker Hindi-English; neither is tested.
+- Hindi-English quality has not been tested for any model here.
+- `claude_client.py` keeps one small interface (messages in, streamed text out) so another provider or a local model can be added later. That would also change the rule that the backend reasons with Claude (`PRD.md`, `ARCHITECTURE.md`).
+- Sources: <https://platform.claude.com/docs/en/about-claude/pricing>, <https://developers.openai.com/api/docs/pricing>, <https://ai.google.dev/gemini-api/docs/pricing>, <https://ai.google.dev/gemini-api/docs/deprecations>.
 
 ### System prompt
 
