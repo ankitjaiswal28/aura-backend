@@ -7,7 +7,7 @@ from contextlib import aclosing
 from dataclasses import dataclass
 from typing import Callable
 
-from .llm.base import LLM, Outcome
+from .llm.base import LLM, LLMError, Outcome
 from .llm.prompt import SYSTEM_PROMPT
 from .stt_service import BadAudio
 
@@ -104,8 +104,10 @@ async def run_turn(services, history, audio):
                     async for event in speak(sentence):
                         yield event
     except Exception as error:
-        log.error("voice reply failed: %s", type(error).__name__)
-        yield _error("llm_failed", "The model could not be reached.")
+        # An LLMError holds only the provider's error name or finish reason, never speech.
+        cause = str(error) if isinstance(error, LLMError) else type(error).__name__
+        log.error("voice reply failed: %s", cause)
+        yield _error("llm_failed", "The model could not answer.")
         return
 
     if outcome is Outcome.CUT_OFF:

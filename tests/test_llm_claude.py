@@ -86,3 +86,16 @@ def test_bigger_models_ask_for_fallback(model):
     assert client.calls == []
     assert client.beta_calls[0]["betas"] == ["server-side-fallback-2026-07-01"]
     assert client.beta_calls[0]["fallbacks"] == "default"
+
+
+@pytest.mark.parametrize("stop_reason, outcome", [
+    ("stop_sequence", Outcome.COMPLETE), ("model_context_window_exceeded", Outcome.CUT_OFF)])
+def test_other_stop_reasons(stop_reason, outcome):
+    llm = ClaudeLLM("k", "claude-haiku-5-5", client=Client(stop_reason=stop_reason))
+    assert reply(llm)[-1] == outcome
+
+
+@pytest.mark.parametrize("stop_reason", [None, "pause_turn"])
+def test_unknown_ending_is_a_failure(stop_reason):
+    with pytest.raises(LLMError):
+        reply(ClaudeLLM("k", "claude-haiku-5-5", client=Client(stop_reason=stop_reason)))

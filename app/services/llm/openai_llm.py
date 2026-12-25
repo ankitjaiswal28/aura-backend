@@ -1,12 +1,13 @@
 import openai
 
-from .base import MAX_TOKENS, TIMEOUT_SECONDS, LLMError, Outcome
+from .base import MAX_RETRIES, MAX_TOKENS, TIMEOUT_SECONDS, LLMError, Outcome
 
 
 class OpenAILLM:
     def __init__(self, api_key, model, client=None):
         self.model = model
-        self._client = client or openai.AsyncOpenAI(api_key=api_key, timeout=TIMEOUT_SECONDS)
+        self._client = client or openai.AsyncOpenAI(
+            api_key=api_key, timeout=TIMEOUT_SECONDS, max_retries=MAX_RETRIES)
 
     async def stream_reply(self, system, messages):
         outcome = None

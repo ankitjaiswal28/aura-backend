@@ -4,7 +4,9 @@ from typing import AsyncIterator, Protocol
 
 # Enough for a spoken reply plus any thinking the model does first.
 MAX_TOKENS = 4000
-TIMEOUT_SECONDS = 60
+# The phone gives up after 60 s of silence, so the tries together must end sooner.
+TIMEOUT_SECONDS = 25
+MAX_RETRIES = 1
 
 
 class Outcome(Enum):

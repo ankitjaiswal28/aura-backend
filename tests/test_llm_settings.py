@@ -18,3 +18,12 @@ def test_default_is_claude_haiku():
 def test_bad_settings_are_named(env, word):
     with pytest.raises(ValueError, match=word):
         create_llm(env)
+
+
+@pytest.mark.parametrize("env", [
+    {"ANTHROPIC_API_KEY": "k"},
+    {"LLM_PROVIDER": "openai", "OPENAI_API_KEY": "k", "LLM_MODEL": "gpt-6-luna"},
+], ids=["claude", "openai"])
+def test_retries_fit_inside_the_phones_wait(env):
+    client = create_llm(env)._client
+    assert client.timeout * (client.max_retries + 1) < 60

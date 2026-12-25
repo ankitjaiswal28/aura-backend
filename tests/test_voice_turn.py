@@ -113,3 +113,10 @@ def test_tts_failure_keeps_the_text():
     assert [e["code"] for e in errors] == ["tts_failed"]
     assert [e["text"] for e in events if e["type"] == "reply_delta"] == ["One. ", "Two. ", "Three"]
     assert events[-1]["type"] == "done"
+
+
+def test_log_keeps_the_cause_of_a_model_failure(caplog):
+    events = turn(services(LLM(LLMError("AuthenticationError")), heard="बिल कितना है"))
+
+    assert "AuthenticationError" in caplog.text and "बिल" not in caplog.text
+    assert events[-1]["message"] == "The model could not answer."
