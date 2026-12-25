@@ -66,16 +66,24 @@ right now — don't start unrelated work in it just because a session is open.
 - [x] System prompt
 
 **Mobile**
-- [ ] Push-to-talk mic input
-- [ ] Basic chat screen
-- [ ] Spoken answer played back
+- [x] Push-to-talk mic input
+- [x] Basic chat screen
+- [x] Spoken answer played back
+- [x] Opening animation, animated splash, launcher icon and AURA home screen (added 2026-12-25)
 
 ## Next Sprint (do not start early)
 **Sprint 3–4 — R2: Continuous Listening + Routing**. Backend + Mobile only.
 
+- [ ] Type a question as well as speaking it: text box in the app, text input on the backend (added 2026-12-25)
+
 ## Deferred to a later sprint (do not start early)
 **Sprint 5–6 — R3: Personal Data Layer**
 - [ ] Save conversation history in the database (deferred from Sprint 2)
+
+## Parked ideas (asked 2026-12-25, sprint not decided)
+- [ ] Live voice-to-text while speaking (suggested: Sarvam AI streaming; needs its API key, has a per-use cost, audio leaves the laptop)
+- [ ] Marathi and Sindhi support, speech in and spoken reply (backend now forces Hindi; no confirmed local voice for either)
+- Weather and other live information: already planned as live web search, Sprints 9–10
 
 ---
 Full detail (formal requirements, cost estimates, complete 17-sprint plan)
@@ -89,4 +97,4 @@ condensed version Claude Code actually needs.
 The same file exists in `aura-backend`, `aura-web` and the mobile project (`AURA`, in both `Mobile App` and `Mobile App\AURA`).
 When you tick a box in one repo, copy the updated file over the other two
 (or tell the user to) so every Claude Code session sees the same state.
-Last synced: 2026-12-25 (Sprint 2 backend loop and system prompt done; mobile items open).
+Last synced: 2026-12-25 (Sprint 2 backend loop, system prompt and mobile items done).
