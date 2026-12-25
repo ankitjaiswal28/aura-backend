@@ -19,6 +19,10 @@ def create_llm(env: Mapping[str, str]):
     if not model:
         raise ValueError(f"LLM_MODEL must be set in .env when LLM_PROVIDER is {provider}")
 
+    if provider == "openai":
+        from .openai_llm import OpenAILLM
+
+        return OpenAILLM(key, model)
     from .claude import ClaudeLLM
 
     return ClaudeLLM(key, model)

@@ -2,6 +2,7 @@ fastapi
 uvicorn[standard]
 python-dotenv
 anthropic>=2.25,<3
+openai>=3,<4
 sqlalchemy
 psycopg2-binary
 pydantic
