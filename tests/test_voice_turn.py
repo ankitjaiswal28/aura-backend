@@ -1,4 +1,5 @@
 import asyncio
+import threading
 
 import pytest
 
@@ -120,3 +121,41 @@ def test_log_keeps_the_cause_of_a_model_failure(caplog):
 
     assert "AuthenticationError" in caplog.text and "बिल" not in caplog.text
     assert events[-1]["message"] == "The model could not answer."
+
+
+def test_a_dropped_connection_does_not_start_a_second_transcription_alongside():
+    # Cancelling a turn cannot stop Whisper's thread, so the next one has to wait for it.
+    running, most, gate = 0, 0, threading.Event()
+    count = threading.Lock()
+
+    def transcribe(audio):
+        nonlocal running, most
+        with count:
+            running += 1
+            most = max(most, running)
+        gate.wait(5)
+        with count:
+            running -= 1
+        return "नमस्ते"
+
+    async def scenario():
+        svc = services(transcribe=transcribe)
+
+        async def collect():
+            return [event async for event in run_turn(svc, [], b"audio")]
+
+        first = asyncio.create_task(collect())
+        while not running:
+            await asyncio.sleep(0.01)
+        first.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await first
+        second = asyncio.create_task(collect())
+        await asyncio.sleep(0.2)
+        gate.set()
+        return await second
+
+    events = asyncio.run(scenario())
+
+    assert most == 1
+    assert kinds(events)[-1] == "done"

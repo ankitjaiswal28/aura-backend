@@ -3,6 +3,7 @@ import asyncio
 import logging
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import aclosing
 from dataclasses import dataclass
 from typing import Callable
@@ -16,8 +17,9 @@ SENTENCE_END = re.compile(r"(?<=[.?!।])\s+|\n+")
 
 # Uvicorn's logger, so the timings show in the server window.
 log = logging.getLogger("uvicorn.error")
-# Whisper uses every core it is given, so one recording at a time.
-_transcribe_lock = asyncio.Lock()
+# Whisper uses every core it is given, so one recording at a time. A thread pool,
+# not a lock: a dropped connection cannot stop Whisper, so the next one must wait.
+_transcriber = ThreadPoolExecutor(max_workers=1, thread_name_prefix="whisper")
 
 
 @dataclass
@@ -49,8 +51,8 @@ async def run_turn(services, history, audio):
 
     yield {"type": "status", "stage": "transcribing"}
     try:
-        async with _transcribe_lock:
-            heard = await asyncio.to_thread(services.transcribe, audio)
+        loop = asyncio.get_running_loop()
+        heard = await loop.run_in_executor(_transcriber, services.transcribe, audio)
     except BadAudio as error:
         yield _error("bad_audio", str(error))
         return
