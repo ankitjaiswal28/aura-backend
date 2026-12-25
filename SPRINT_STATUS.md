@@ -75,6 +75,7 @@ right now — don't start unrelated work in it just because a session is open.
 **Sprint 3–4 — R2: Continuous Listening + Routing**. Backend + Mobile only.
 
 - [ ] Type a question as well as speaking it: text box in the app, text input on the backend (added 2026-12-25)
+- [ ] Continuous call mode, hands-free like a voice call: mic stays on, detects when you start and stop speaking, you can interrupt the reply, keeps working in the background through a foreground service with a notification (added 2026-12-25)
 
 ## Deferred to a later sprint (do not start early)
 **Sprint 5–6 — R3: Personal Data Layer**
@@ -97,4 +98,4 @@ condensed version Claude Code actually needs.
 The same file exists in `aura-backend`, `aura-web` and the mobile project (`AURA`, in both `Mobile App` and `Mobile App\AURA`).
 When you tick a box in one repo, copy the updated file over the other two
 (or tell the user to) so every Claude Code session sees the same state.
-Last synced: 2026-12-25 (Sprint 2 backend loop, system prompt and mobile items done).
+Last synced: 2026-12-25 (continuous call mode added to Sprint 3–4).
