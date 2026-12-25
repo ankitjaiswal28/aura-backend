@@ -20,7 +20,7 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.delenv("PIPER_VOICE_HI", raising=False)
     voices = tmp_path / "voices"
     voices.mkdir()
-    for name in ("en_US-ryan-medium", "en_US-joe-medium", "hi_IN-priyamvada-medium", "hi_IN-rohan-medium"):
+    for name in ("en_US-ryan-medium", "en_US-joe-medium", "hi_IN-pratham-medium", "hi_IN-rohan-medium"):
         (voices / f"{name}.onnx").write_bytes(b"x")
         (voices / f"{name}.onnx.json").write_bytes(b"x")
     monkeypatch.setattr(speak, "VOICES_DIR", voices)
@@ -120,9 +120,9 @@ def test_download_fetches_both_voices_without_text(capsys):
     code = speak.main(["--download"], load=never_load, download=lambda *args: calls.append(args))
 
     assert code == 0
-    assert calls == [("en_US-ryan-medium", speak.VOICES_DIR), ("hi_IN-priyamvada-medium", speak.VOICES_DIR)]
+    assert calls == [("en_US-ryan-medium", speak.VOICES_DIR), ("hi_IN-pratham-medium", speak.VOICES_DIR)]
     out = capsys.readouterr().out
-    assert "en_US-ryan-medium" in out and "hi_IN-priyamvada-medium" in out
+    assert "en_US-ryan-medium" in out and "hi_IN-pratham-medium" in out
 
 
 def test_failed_download_gives_a_message(capsys):
@@ -170,7 +170,7 @@ def test_hindi_script_uses_the_hindi_voice(monkeypatch):
     speak.main(["नमस्ते", "--voice", "en_US-joe-medium"], load=load)
 
     assert names == [
-        "hi_IN-priyamvada-medium.onnx",
+        "hi_IN-pratham-medium.onnx",
         "en_US-ryan-medium.onnx",
         "hi_IN-rohan-medium.onnx",
         "en_US-joe-medium.onnx",

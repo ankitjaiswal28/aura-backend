@@ -3,12 +3,11 @@
 Usage: venv\\Scripts\\python scripts\\speak.py "text" [--voice NAME] [--out output.wav]
        venv\\Scripts\\python scripts\\speak.py --download
 
-Text with Hindi script uses PIPER_VOICE_HI (hi_IN-priyamvada-medium); other text
+Text with Hindi script uses PIPER_VOICE_HI (hi_IN-pratham-medium); other text
 uses PIPER_VOICE (en_US-ryan-medium). --voice overrides both.
 """
 import argparse
 import os
-import re
 import sys
 import wave
 from pathlib import Path
@@ -16,16 +15,15 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
-VOICES_DIR = ROOT / "models" / "piper"
-DEFAULT_VOICE = "en_US-ryan-medium"
-DEFAULT_HINDI_VOICE = "hi_IN-priyamvada-medium"
-DEVANAGARI = re.compile(r"[\u0900-\u097F]")
+sys.path.insert(0, str(ROOT))
 
-
-def load_voice(model_path):
-    from piper_tts import PiperVoice
-
-    return PiperVoice.load(model_path)
+from app.services.tts_service import (  # noqa: E402
+    DEFAULT_HINDI_VOICE,
+    DEFAULT_VOICE,
+    VOICES_DIR,
+    load_voice,
+    voice_for,
+)
 
 
 def download_voice(name, folder):
@@ -64,7 +62,7 @@ def main(argv=None, load=load_voice, download=download_voice):
             print(f"Piper voice ready: {name}")
         return 0
 
-    voice_name = args.voice or (hindi if DEVANAGARI.search(args.text) else english)
+    voice_name = args.voice or voice_for(args.text)
     model = VOICES_DIR / f"{voice_name}.onnx"
     if not model.is_file() or not Path(f"{model}.json").is_file():
         print(f"Voice not downloaded: {voice_name}. Run speak.py --download --voice {voice_name}", file=sys.stderr)
