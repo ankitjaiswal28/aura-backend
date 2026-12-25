@@ -1,6 +1,7 @@
 import asyncio
 from types import SimpleNamespace
 
+import httpx2
 import openai
 import pytest
 
@@ -64,7 +65,7 @@ def test_outcomes(events, outcome):
     Client([event("response.failed")]),
     Client([event("error")]),
     Client(TEXT),
-    Client(error=openai.APIConnectionError(request=None)),
+    Client(error=openai.APIConnectionError(request=httpx2.Request("POST", "https://api.openai.com"))),
 ], ids=["failed", "error-event", "no-final-event", "sdk-error"])
 def test_failures(client):
     with pytest.raises(LLMError):
