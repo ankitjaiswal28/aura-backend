@@ -23,6 +23,10 @@ def create_llm(env: Mapping[str, str]):
         from .openai_llm import OpenAILLM
 
         return OpenAILLM(key, model)
+    if provider == "gemini":
+        from .gemini import GeminiLLM
+
+        return GeminiLLM(key, model)
     from .claude import ClaudeLLM
 
     return ClaudeLLM(key, model)
