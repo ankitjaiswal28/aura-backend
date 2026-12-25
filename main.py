@@ -36,7 +36,7 @@ async def lifespan(app):
 app = FastAPI(
     title="AURA Backend",
     description="Central API for the AURA personal AI assistant",
-    version="0.1.0",
+    version="0.2.0",
     lifespan=lifespan,
 )
 
