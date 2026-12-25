@@ -6,7 +6,9 @@
 > to do next — no need to re-explain verbally each time.
 
 ## Current Sprint
-**Sprint 2 — R1: Core Voice Loop** (Backend, Mobile)
+**Sprint 3–4 — R2: Continuous Listening + Routing** (Backend, Mobile)
+
+No web work in Sprint 3–4. The next web sprint is 5–6.
 
 ## Where things live
 - Backend (`aura-backend`): `D:\Personal\My Projects\Python\3.13.18\aura-backend`
@@ -52,7 +54,14 @@ right now — don't start unrelated work in it just because a session is open.
 - [x] Convert generated TypeScript files to JavaScript (project rule: JS, no TS)
 - [x] Overlay applied, confirmed running on the emulator (Pixel 8, API 36), backend health check passes
 
-## Sprint 2 Checklist (current)
+## Sprint 3–4 Checklist (current)
+**Sprint 3–4 — R2: Continuous Listening + Routing**. Backend + Mobile only.
+
+- [ ] Type a question as well as speaking it: text box in the app, text input on the backend (added 2026-12-25)
+- [ ] Continuous call mode, hands-free like a voice call: mic stays on, detects when you start and stop speaking, you can interrupt the reply, keeps working in the background through a foreground service with a notification (added 2026-12-25)
+- [ ] Command routing for spoken and typed requests: the backend decides whether it is a question or a command (`POST /command`), the phone runs native and deep-link actions, and actions that need approval ask for confirmation first (PRD M-4; added 2026-12-25)
+
+## Sprint 2 Checklist (done 2026-12-25)
 **Sprint 2 — R1: Core Voice Loop**. Backend + Mobile only.
 
 **Decided (2026-12-25)** — design: `aura-backend/docs/superpowers/specs/2026-12-25-core-voice-loop-design.md`
@@ -70,13 +79,6 @@ right now — don't start unrelated work in it just because a session is open.
 - [x] Basic chat screen
 - [x] Spoken answer played back
 - [x] Opening animation, animated splash, launcher icon and AURA home screen (added 2026-12-25)
-
-## Next Sprint (do not start early)
-**Sprint 3–4 — R2: Continuous Listening + Routing**. Backend + Mobile only.
-
-- [ ] Type a question as well as speaking it: text box in the app, text input on the backend (added 2026-12-25)
-- [ ] Continuous call mode, hands-free like a voice call: mic stays on, detects when you start and stop speaking, you can interrupt the reply, keeps working in the background through a foreground service with a notification (added 2026-12-25)
-- [ ] Command routing for spoken and typed requests: the backend decides whether it is a question or a command (`POST /command`), the phone runs native and deep-link actions, and actions that need approval ask for confirmation first (PRD M-4; added 2026-12-25)
 
 ## Deferred to a later sprint (do not start early)
 **Sprint 5–6 — R3: Personal Data Layer**
@@ -100,4 +102,4 @@ condensed version Claude Code actually needs.
 The same file exists in `aura-backend`, `aura-web` and the mobile project (`AURA`, in both `Mobile App` and `Mobile App\AURA`).
 When you tick a box in one repo, copy the updated file over the other two
 (or tell the user to) so every Claude Code session sees the same state.
-Last synced: 2026-12-25 (command routing added to Sprint 3-4).
+Last synced: 2026-12-25 (Sprint 2 done; Sprint 3-4 is current, with no web work).
